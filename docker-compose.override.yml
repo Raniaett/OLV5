@@ -1,0 +1,23 @@
+services:
+  config-server:
+    environment: { JAVA_TOOL_OPTIONS: "-Xms64m -Xmx192m" }
+  eureka-server:
+    environment: { JAVA_TOOL_OPTIONS: "-Xms64m -Xmx192m" }
+  api-gateway:
+    environment: { JAVA_TOOL_OPTIONS: "-Xms64m -Xmx220m" }
+  farm-service:
+    environment: { JAVA_TOOL_OPTIONS: "-Xms64m -Xmx220m" }
+  harvest-record-service:
+    environment: { JAVA_TOOL_OPTIONS: "-Xms64m -Xmx220m" }
+  yield-feature-service:
+    environment: { JAVA_TOOL_OPTIONS: "-Xms64m -Xmx220m" }
+  yield-forecast-service:
+    environment: { JAVA_TOOL_OPTIONS: "-Xms64m -Xmx220m" }
+  harvest-planning-service:
+    environment: { JAVA_TOOL_OPTIONS: "-Xms64m -Xmx220m" }
+  notification-service:
+    environment: { JAVA_TOOL_OPTIONS: "-Xms64m -Xmx220m" }
+  keycloak:
+    environment: { JAVA_OPTS_APPEND: "-Xms128m -Xmx384m" }
+  zipkin:
+    environment: { JAVA_OPTS: "-Xms64m -Xmx256m" }
