@@ -89,10 +89,10 @@ jobs:
           trivy --version
 
       - name: Run Trivy SCA vulnerability scan
-        run: trivy fs --severity CRITICAL,HIGH --format table --exit-code 0 .
+        run: trivy fs --offline-scan --severity CRITICAL,HIGH --format table --exit-code 0 .
 
       - name: Generate full repository CycloneDX SBOM via Trivy
-        run: trivy fs --format cyclonedx --output sbom-olivesmart-olv5.cdx.json .
+        run: trivy fs --offline-scan --format cyclonedx --output sbom-olivesmart-olv5.cdx.json .
 
       - name: Upload Repository SBOM
         uses: actions/upload-artifact@v4
