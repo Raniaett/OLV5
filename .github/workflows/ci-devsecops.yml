@@ -77,7 +77,7 @@ jobs:
           npm install --no-audit --no-fund
           npm run build
 
-    devsecops-sast-sca:
+  devsecops-sast-sca:
     name: DevSecOps SAST (Semgrep) & SCA/SBOM (Trivy)
     runs-on: ubuntu-latest
     steps:
@@ -103,5 +103,5 @@ jobs:
       - name: Run Semgrep SAST (OWASP)
         continue-on-error: true
         run: |
-          python3 -m pip install --quiet semgrep
+          python3 -m pip install --break-system-packages --quiet semgrep
           semgrep scan --config p/owasp-top-ten --quiet . || true
