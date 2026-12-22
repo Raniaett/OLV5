@@ -54,12 +54,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:8080"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# CORS handled by api-gateway
 
 
 class PredictRequest(BaseModel):
