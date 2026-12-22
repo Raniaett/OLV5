@@ -83,3 +83,31 @@ Pour lancer l'entraînement complet (Optuna XGBoost/CatBoost + PyTorch MLP + ét
 docker compose exec yield-ml-worker python train_pipeline.py
 ```
 Ou cliquez sur **« Lancer Optuna + MLP »** dans l'onglet **Expérimentations ML** de l'interface Web.
+
+---
+
+## 5. Aperçu de la Plateforme (Captures d'écran en production)
+
+### Authentification OAuth2 / OIDC (Keycloak — Realm `OliveSmart`)
+![Authentification Keycloak](docs/screenshots/01-keycloak-login.jpg)
+
+### Cartographie PostGIS & Référentiel des Parcelles (`farm-service`)
+![Carte PostGIS des Parcelles Oléicoles](docs/screenshots/02-parcel-map-postgis.jpg)
+
+### Processus P1 — Déclaration & Validation des Récoltes (`harvest-record-service`)
+![Déclaration et validation des récoltes](docs/screenshots/03-harvest-records-p1.jpg)
+
+### Processus P2 — Prévision Asynchrone, Intervalle Conforme 90% & Explicabilité SHAP (`yield-forecast-service` + `yield-ml-worker`)
+![Prévision de rendement et variables SHAP](docs/screenshots/04-yield-forecast-shap-p2.png)
+
+### Processus P3 — Scénarios de Récolte, Logistique & Biais Régional (`harvest-planning-service`)
+![Planification et suivi prévision vs réalisé](docs/screenshots/05-harvest-planning-p3.png)
+
+### Protocole Scientifique ML — Comparaison de Modèles, Horizons 6m/3m/1m, Étude d'Ablation & Biais (`yield-ml-worker`)
+![Comparaison des modèles ML](docs/screenshots/06-ml-experiments-models.jpg)
+
+![Horizons anti-fuite, étude d'ablation et analyse des biais](docs/screenshots/07-ml-ablation-horizons-bias.jpg)
+
+### Centre d'Alertes Idempotent (`notification-service` + RabbitMQ `olive.events`)
+![Centre d'alertes FORECAST_READY et PLAN_GAP](docs/screenshots/08-notifications-alerts.png)
+
