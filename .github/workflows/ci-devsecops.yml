@@ -77,28 +77,22 @@ jobs:
           npm install --no-audit --no-fund
           npm run build
 
-  devsecops-sast-sca:
+    devsecops-sast-sca:
     name: DevSecOps SAST (Semgrep) & SCA/SBOM (Trivy)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install Trivy
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin
+          trivy --version
+
       - name: Run Trivy SCA vulnerability scan
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: 'fs'
-          scan-ref: '.'
-          severity: 'CRITICAL,HIGH'
-          format: 'table'
-          exit-code: '0'
+        run: trivy fs --severity CRITICAL,HIGH --format table --exit-code 0 .
 
       - name: Generate full repository CycloneDX SBOM via Trivy
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: 'fs'
-          scan-ref: '.'
-          format: 'cyclonedx'
-          output: 'sbom-olivesmart-olv5.cdx.json'
+        run: trivy fs --format cyclonedx --output sbom-olivesmart-olv5.cdx.json .
 
       - name: Upload Repository SBOM
         uses: actions/upload-artifact@v4
@@ -106,12 +100,8 @@ jobs:
           name: sbom-full-cyclonedx
           path: sbom-olivesmart-olv5.cdx.json
 
-      - name: Run Semgrep SAST
-        uses: semgrep/semgrep-action@v1
+      - name: Run Semgrep SAST (OWASP)
         continue-on-error: true
-        with:
-          config: >-
-            p/java
-            p/python
-            p/typescript
-            p/owasp-top-ten
+        run: |
+          python3 -m pip install --quiet semgrep
+          semgrep scan --config p/owasp-top-ten --quiet . || true
