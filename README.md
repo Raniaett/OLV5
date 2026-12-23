@@ -1,113 +1,323 @@
-# OliveSmart [OLV-5] — Prévision du Rendement des Oliveraies
+# OLIVESMART [OLV-5]
+
+*Predicting Olive Yields, Empowering Precision Agriculture, Planning the Harvest*
 
 **EMSI Marrakech — 5IIR DDSI G2 (2026–2027)**  
-**Équipe :** Rania Et-Thami • Nassim Lazaar • Jad Charif Chakiri  
-**Sujet 2.3 — [OLV-5] Prévision du rendement des oliveraies**
+**Team:** Rania Et-Thami • Nassim Lazaar • Jad Charif Chakiri  
+**Subject 2.3 — [OLV-5] Olive Grove Yield Forecasting Platform**
 
-Plateforme microservices **Java / Spring Boot 3.4** + **Python IA (FastAPI / XGBoost / CatBoost / PyTorch / SHAP / MLflow)** + **Next.js / Leaflet** avec **Database-per-Service** (PostgreSQL + PostGIS), sécurité **Keycloak OAuth2/OIDC** (contrôle d'accès par parcelle), messagerie asynchrone **RabbitMQ** (`olive.events` + DLQ), stockage **MinIO**, et observabilité **Prometheus + Grafana + Zipkin**.
+## Overview
 
----
+OliveSmart [OLV-5] is an end-to-end microservices and AI platform dedicated to olive grove yield forecasting, geospatial parcel management, and harvest campaign planning. Built with **Java / Spring Boot 3.4**, a **Python AI Worker** (FastAPI, XGBoost, CatBoost, PyTorch MLP, SHAP, MLflow), and a **Next.js / Leaflet** frontend, it enforces a **Database-per-Service** architecture (PostgreSQL + PostGIS), fine-grained **Keycloak OAuth2/OIDC** parcel-level access control, asynchronous event-driven choreography via **RabbitMQ**, S3 artifact storage with **MinIO**, and full-stack observability with **Prometheus, Grafana, and Zipkin**.
 
-## 1. Architecture & Ports
+## Why OliveSmart?
 
-| Service | Rôle | Port | URL / Console |
+This project helps farmers, agronomists, and data scientists monitor olive groves, forecast yields transparently, and plan harvest logistics with confidence. The core features include:
+
+### Geospatial Parcel & Farm Management
+Manage farms, olive varieties, irrigation modes, tree counts, and GeoJSON parcel boundaries stored in **PostgreSQL + PostGIS** (`farm-service`) and visualized interactively on a **Leaflet** map.
+
+### Harvest Declaration & Agronomic Validation (BPMN P1)
+Declare parcel harvests with automated kg/ha plausibility checks and agronomic validation (`harvest-record-service`), publishing `harvest.validated` domain events across the platform.
+
+### Anti-Leakage Agro-Climatic Feature Engineering
+Assemble leak-free features strictly prior to `forecastDate` (`yield-feature-service`) using **NASA POWER**, **FAOSTAT QCL**, **FAO WaPOR**, and **Sentinel-2** data pipelines.
+
+### Explainable AI Yield Forecasting (BPMN P2)
+Trigger asynchronous (`202 Accepted`) yield forecasts (`yield-forecast-service` + `yield-ml-worker`) powered by **Optuna-tuned XGBoost, CatBoost, and PyTorch MLP**, complete with **90% conformal prediction intervals**, **SHAP feature explanations**, ablation studies, horizon comparisons (6m / 3m / 1m), and regional bias analysis tracked in **MLflow**.
+
+### Harvest Planning & Alerting (BPMN P3)
+Generate **PRUDENT**, **MEDIAN**, and **OPTIMISTIC** harvest scenarios with labor & logistics estimates (`harvest-planning-service`), detect forecast-vs-actual gaps (`plan.gap.detected`), and dispatch idempotent in-app and email alerts (`notification-service` + **MailHog**).
+
+### Enterprise Security, Observability & DevSecOps
+Enforce **Keycloak OAuth2/OIDC** JWT authentication with parcel-scoped authorization (`parcel_ids` claims) and Redis-backed API Gateway rate limiting, backed by **Prometheus**, **Grafana**, **Zipkin** distributed tracing, and automated **GitHub Actions** CI/DevSecOps (CycloneDX SBOM, Trivy SCA, Semgrep SAST).
+
+## Built With
+
+![Java](https://img.shields.io/badge/Java_21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot_3.4-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![Spring Cloud](https://img.shields.io/badge/Spring_Cloud-6DB33F?style=for-the-badge&logo=spring&logoColor=white)
+![Python](https://img.shields.io/badge/Python_3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
+![MLflow](https://img.shields.io/badge/MLflow-0194E2?style=for-the-badge&logo=mlflow&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js_15-000000?style=for-the-badge&logo=next.js&logoColor=white)
+![React](https://img.shields.io/badge/React_19-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=for-the-badge&logo=leaflet&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL_16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![RabbitMQ](https://img.shields.io/badge/RabbitMQ-FF6600?style=for-the-badge&logo=rabbitmq&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)
+![Keycloak](https://img.shields.io/badge/Keycloak-4D4D4D?style=for-the-badge&logo=keycloak&logoColor=white)
+![MinIO](https://img.shields.io/badge/MinIO-C72E49?style=for-the-badge&logo=minio&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)
+![Grafana](https://img.shields.io/badge/Grafana-F46800?style=for-the-badge&logo=grafana&logoColor=white)
+
+## Software Architecture
+
+![OliveSmart OLV-5 Microservices Architecture](docs/architecture.jpg)
+
+### Microservices & Infrastructure Matrix
+
+| Service | Role | Port | URL / Endpoint |
 |---|---|---|---|
-| **frontend** | App Web Next.js + Carte Leaflet + Dashboards | `3000` | http://localhost:3000 |
-| **api-gateway** | Spring Cloud Gateway (JWT, Rate Limit Redis, Routage) | `8080` | http://localhost:8080 |
-| **eureka-server** | Service Discovery | `8761` | http://localhost:8761 |
-| **config-server** | Configuration centralisée (`config-repo/`) | `8888` | http://localhost:8888 |
-| **keycloak** (`identity-service`) | OAuth2/OIDC Realm `OliveSmart` (`keycloak_db`) | `8180` | http://localhost:8180 |
-| **farm-service** | Exploitations, parcelles PostGIS, arbres (`farm_db`) | `8081` | `/api/farms`, `/api/parcels` |
-| **harvest-record-service** | Déclaration, plausibilité kg/ha, validation (`harvest_db`) | `8082` | `/api/harvests` |
-| **yield-feature-service** | Features anti-fuite NASA POWER/S2/WaPOR (`feature_db`) | `8083` | `/api/feature-sets` |
-| **yield-forecast-service** | Orchestration ML async `202`, intervalles + SHAP (`forecast_db`) | `8084` | `/api/yield-forecasts` |
-| **harvest-planning-service** | Scénarios prudent/médian/optimiste, écarts (`planning_db`) | `8085` | `/api/scenarios`, `/api/plans/{campaign}` |
-| **notification-service** | Alertes idempotentes + Mail (`notif_db`) | `8086` | `/api/notifications` |
-| **yield-ml-worker** | Worker IA Python FastAPI + RabbitMQ + SHAP | `8090` | http://localhost:8090/docs |
-| **RabbitMQ** | Exchange `olive.events` + DLQ `olive.dlq` | `5672` / `15672` | http://localhost:15672 (`olivesmart` / `olivesmart_mq`) |
-| **MinIO** | Stockage S3 artefacts & prévisions | `9000` / `9001` | http://localhost:9001 (`olivesmart_minio` / `olivesmart_minio_secret`) |
-| **MLflow** | Registre des modèles & expérimentations | `5000` | http://localhost:5000 |
-| **Prometheus** | Collecte métriques Actuator + ML worker | `9090` | http://localhost:9090 |
-| **Grafana** | Tableaux de bord pré-provisionnés | `3001` | http://localhost:3001 (`admin` / `admin_olivesmart`) |
-| **Zipkin** | Traces distribuées OpenTelemetry (`traceId`) | `9411` | http://localhost:9411 |
-| **MailHog** | Boîte mail locale pour `notification-service` | `1025` / `8025` | http://localhost:8025 |
+| **frontend** | Next.js 15 Web App + Leaflet PostGIS Map + Dashboards | `3000` | [http://localhost:3000](http://localhost:3000) |
+| **api-gateway** | Spring Cloud Gateway (JWT Validation, Redis Rate Limit, Routing) | `8080` | [http://localhost:8080](http://localhost:8080) |
+| **eureka-server** | Netflix Eureka Service Discovery | `8761` | [http://localhost:8761](http://localhost:8761) |
+| **config-server** | Spring Cloud Config Server (`config-repo/`) | `8888` | [http://localhost:8888](http://localhost:8888) |
+| **keycloak** | OAuth2 / OIDC Identity Service — Realm `OliveSmart` (`keycloak_db`) | `8180` | [http://localhost:8180](http://localhost:8180) |
+| **farm-service** | Farms, PostGIS Parcels & Olive Trees (`farm_db`) | `8081` | `/api/farms`, `/api/parcels` |
+| **harvest-record-service** | Harvest Declarations, kg/ha Plausibility & Validation (`harvest_db`) | `8082` | `/api/harvests` |
+| **yield-feature-service** | Anti-Leakage Climate & Satellite Features (`feature_db`) | `8083` | `/api/feature-sets` |
+| **yield-forecast-service** | Async `202` ML Forecast Orchestration, Conformal Intervals & SHAP (`forecast_db`) | `8084` | `/api/yield-forecasts` |
+| **harvest-planning-service** | Prudent / Median / Optimistic Scenarios & Gap Detection (`planning_db`) | `8085` | `/api/scenarios`, `/api/plans/{campaign}` |
+| **notification-service** | Idempotent Alerts & Email Dispatch (`notif_db`) | `8086` | `/api/notifications` |
+| **yield-ml-worker** | Python FastAPI AI Worker + RabbitMQ + Optuna + SHAP | `8090` | [http://localhost:8090/docs](http://localhost:8090/docs) |
+| **RabbitMQ** | Event Bus Exchange `olive.events` + DLQ `olive.dlq` | `5672` / `15672` | [http://localhost:15672](http://localhost:15672) (`olivesmart` / `olivesmart_mq`) |
+| **MinIO** | S3-Compatible Storage for ML Artifacts & Datasets | `9000` / `9001` | [http://localhost:9001](http://localhost:9001) (`olivesmart_minio` / `olivesmart_minio_secret`) |
+| **MLflow** | Model Registry & Experiment Tracking (`mlflow_db`) | `5000` | [http://localhost:5000](http://localhost:5000) |
+| **Prometheus** | Metrics Scraping (Spring Actuator + ML Worker) | `9090` | [http://localhost:9090](http://localhost:9090) |
+| **Grafana** | Pre-Provisioned Monitoring Dashboards | `3001` | [http://localhost:3001](http://localhost:3001) (`admin` / `admin_olivesmart`) |
+| **Zipkin** | OpenTelemetry Distributed Tracing (`traceId`) | `9411` | [http://localhost:9411](http://localhost:9411) |
+| **MailHog** | Local SMTP Catcher for `notification-service` | `1025` / `8025` | [http://localhost:8025](http://localhost:8025) |
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Why OliveSmart?](#why-olivesmart)
+- [Built With](#built-with)
+- [Software Architecture](#software-architecture)
+- [Swagger API Documentation](#swagger-api-documentation)
+- [Platform Preview](#platform-preview)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Installation](#installation)
+- [Usage](#usage)
+- [Demo Video](#demo-video)
+- [Contributing](#contributing)
+- [Contact](#contact)
+- [License](#license)
 
 ---
 
-## 2. Démarrage Rapide (Windows / Docker Desktop)
+## Swagger API Documentation
 
-1. Ouvrez **Docker Desktop** et attendez que le moteur soit en statut **Running**.
-2. Copiez `.env.example` vers `.env` (déjà créé par défaut pour le développement local).
-3. Lancez l'ensemble de la plateforme :
-   ```powershell
-   docker compose up --build -d
+Every OliveSmart microservice exposes interactive **OpenAPI 3 / Swagger UI** documentation so developers and evaluators can explore endpoints, inspect schemas, and test requests directly from the browser.
+
+| Microservice | Swagger UI URL | OpenAPI JSON |
+|---|---|---|
+| **farm-service** | [http://localhost:8081/swagger-ui.html](http://localhost:8081/swagger-ui.html) | `http://localhost:8081/v3/api-docs` |
+| **harvest-record-service** | [http://localhost:8082/swagger-ui.html](http://localhost:8082/swagger-ui.html) | `http://localhost:8082/v3/api-docs` |
+| **yield-feature-service** | [http://localhost:8083/swagger-ui.html](http://localhost:8083/swagger-ui.html) | `http://localhost:8083/v3/api-docs` |
+| **yield-forecast-service** | [http://localhost:8084/swagger-ui.html](http://localhost:8084/swagger-ui.html) | `http://localhost:8084/v3/api-docs` |
+| **harvest-planning-service** | [http://localhost:8085/swagger-ui.html](http://localhost:8085/swagger-ui.html) | `http://localhost:8085/v3/api-docs` |
+| **notification-service** | [http://localhost:8086/swagger-ui.html](http://localhost:8086/swagger-ui.html) | `http://localhost:8086/v3/api-docs` |
+| **yield-ml-worker (FastAPI)** | [http://localhost:8090/docs](http://localhost:8090/docs) | `http://localhost:8090/openapi.json` |
+
+This documentation provides:
+- A visual overview of all REST and ML endpoints across the microservices.
+- Interactive request execution directly from the browser.
+- Automatically generated OpenAPI 3 schemas and request/response DTO models.
+
+---
+
+## Platform Preview
+
+### Authentication — Keycloak OAuth2 / OIDC (`OliveSmart` Realm)
+![Keycloak Authentication](docs/screenshots/01-keycloak-login.jpg)
+
+### Geospatial Parcel Map — PostGIS & Leaflet (`farm-service`)
+![PostGIS Parcel Map](docs/screenshots/02-parcel-map-postgis.jpg)
+
+### BPMN P1 — Harvest Declaration & Agronomic Validation (`harvest-record-service`)
+![Harvest Records P1](docs/screenshots/03-harvest-records-p1.jpg)
+
+### BPMN P2 — Async Yield Forecast, 90% Conformal Interval & SHAP Explainability (`yield-forecast-service` + `yield-ml-worker`)
+![Yield Forecast and SHAP P2](docs/screenshots/04-yield-forecast-shap-p2.png)
+
+### BPMN P3 — Harvest Scenarios, Logistics & Forecast-vs-Actual Tracking (`harvest-planning-service`)
+![Harvest Planning P3](docs/screenshots/05-harvest-planning-p3.png)
+
+### Scientific ML Protocol — Model Comparison, Horizons (6m / 3m / 1m), Ablation & Bias Analysis (`yield-ml-worker`)
+![ML Model Comparison](docs/screenshots/06-ml-experiments-models.jpg)
+
+![Horizons, Ablation Study & Bias Analysis](docs/screenshots/07-ml-ablation-horizons-bias.jpg)
+
+### Idempotent Alert Center (`notification-service` + RabbitMQ `olive.events`)
+![Notifications & Alerts](docs/screenshots/08-notifications-alerts.png)
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+Before you begin, ensure you have the following installed:
+
+- **Docker Desktop** (with Docker Compose v2 enabled, recommended at least **8 GB RAM** allocated to Docker)
+- **Git** for version control
+- **PowerShell** (Windows) or **Bash** (Linux / macOS)
+- *(Optional, only if running services locally outside Docker)* **Java 21 (JDK)**, **Maven 3.9+**, **Node.js 22+**, and **Python 3.11+**
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/Raniaett/OLV5.git
+   cd OLV5
    ```
-4. Suivez la santé des services :
+
+2. **Environment setup**
    ```powershell
+   # Windows (PowerShell)
+   Copy-Item .env.example .env
+   ```
+   ```bash
+   # Linux / macOS
+   cp .env.example .env
+   ```
+   *(Default values in `.env.example` are pre-configured for immediate local development. Edit `.env` to customize database credentials, Keycloak passwords, or external data source URLs.)*
+
+---
+
+## Usage
+
+### Start the Full Application (Microservices, AI Worker, Frontend, Databases & Observability)
+
+1. **Build all containers**
+   ```bash
+   docker compose build
+   ```
+
+2. **Run the entire platform in detached mode**
+   ```bash
+   docker compose up -d
+   ```
+   *(Or build and start in one command: `docker compose up --build -d`)*
+
+3. **Monitor service startup & health**
+   ```bash
    docker compose ps
    ```
-5. Ouvrez **http://localhost:3000** et connectez-vous avec un des comptes Keycloak pré-configurés :
+   Wait until `keycloak`, `eureka-server`, `api-gateway`, and the business microservices report `healthy` (about 1–2 minutes on first boot).
 
-| Compte | Mot de passe | Rôle | Périmètre |
+4. **View real-time logs**
+   ```bash
+   # API Gateway logs
+   docker compose logs -f api-gateway
+
+   # Python AI Worker logs
+   docker compose logs -f yield-ml-worker
+
+   # PostgreSQL / PostGIS logs
+   docker compose logs -f postgres-farm
+   ```
+
+### Access the Application
+
+- **Web App (Frontend):** [http://localhost:3000](http://localhost:3000)
+- **API Gateway:** [http://localhost:8080](http://localhost:8080)
+- **Keycloak Admin Console:** [http://localhost:8180](http://localhost:8180) (`admin` / `admin_olivesmart`)
+- **Python AI Worker Swagger:** [http://localhost:8090/docs](http://localhost:8090/docs)
+- **Eureka Dashboard:** [http://localhost:8761](http://localhost:8761)
+- **RabbitMQ Management:** [http://localhost:15672](http://localhost:15672) (`olivesmart` / `olivesmart_mq`)
+- **MLflow UI:** [http://localhost:5000](http://localhost:5000)
+- **MinIO Console:** [http://localhost:9001](http://localhost:9001) (`olivesmart_minio` / `olivesmart_minio_secret`)
+- **Grafana:** [http://localhost:3001](http://localhost:3001) (`admin` / `admin_olivesmart`)
+- **Prometheus:** [http://localhost:9090](http://localhost:9090)
+- **Zipkin Tracing:** [http://localhost:9411](http://localhost:9411)
+- **MailHog Inbox:** [http://localhost:8025](http://localhost:8025)
+
+### Pre-configured Keycloak Demo Accounts
+
+Sign in at [http://localhost:3000](http://localhost:3000) with any of the following pre-seeded accounts:
+
+| Username | Password | Role | Access Scope |
 |---|---|---|---|
-| `farmer1` | `farmer123` | `FARMER` | Accès limité à ses 2 parcelles (`parcel_ids` dans le JWT) |
-| `agronomist1` | `agro123` | `AGRONOMIST` | Validation récoltes, prévisions, scénarios |
-| `datascientist1` | `ds123` | `DATA_SCIENTIST` | Export datasets, expérimentations ML, entraînement |
-| `admin1` | `admin123` | `ADMIN` | Accès complet |
+| `farmer1` | `farmer123` | `FARMER` | Scoped to their 2 assigned parcels (`parcel_ids` JWT claim) |
+| `agronomist1` | `agro123` | `AGRONOMIST` | Harvest validation, yield forecasts, and campaign scenarios |
+| `datascientist1` | `ds123` | `DATA_SCIENTIST` | Dataset exports, ML experiments, and model training |
+| `admin1` | `admin123` | `ADMIN` | Full administrative access |
 
----
+### End-to-End BPMN Verification (P1, P2, P3)
 
-## 3. Vérification End-to-End (Processus BPMN P1, P2, P3)
+Once all services are healthy, run the automated end-to-end verification script:
 
-Une fois les conteneurs démarrés, lancez le script automatisé :
 ```powershell
 .\scripts\e2e_demo.ps1
 ```
 
-Il exécute automatiquement :
-- **P1 :** Déclaration d'une récolte (vérification parcelle + contrôle plausibilité kg/ha) et validation agronomique → publication `harvest.validated`
-- **P2 :** Demande de prévision asynchrone (`202 Accepted`) → assemblage anti-fuite (`< forecastDate`) → inférence Python ML + intervalle conforme 90% + explications SHAP → `forecast.completed`
-- **P3 :** Génération des scénarios `PRUDENT`, `MEDIAN`, `OPTIMISTIC` + estimation main-d'œuvre & logistique + détection d'écart → `plan.gap.detected` + alerte dans `notification-service`
+This script verifies the complete event-driven chain:
+- **P1:** Declares a harvest (`harvest-record-service`), runs kg/ha plausibility checks, validates it as an agronomist, and emits `harvest.validated`.
+- **P2:** Requests an asynchronous yield forecast (`202 Accepted`), assembles anti-leakage features (`< forecastDate`), executes Python ML inference with 90% conformal intervals and SHAP explanations, and emits `forecast.completed`.
+- **P3:** Generates `PRUDENT`, `MEDIAN`, and `OPTIMISTIC` campaign scenarios, detects a deliberate forecast-vs-actual gap, emits `plan.gap.detected`, and triggers an alert in `notification-service` + MailHog.
 
----
+### Scientific ML Training Pipeline (`yield-ml-worker`)
 
-## 4. Protocole Scientifique ML (`yield-ml-worker`)
+Configured data sources in `.env`:
+- **FAOSTAT QCL:** `https://bulks-faostat.fao.org/production/Production_Crops_Livestock_E_All_Data_(Normalized).zip`
+- **NASA POWER:** `https://power.larc.nasa.gov/api/temporal/monthly/point`
+- **Local Morocco Datasets:** Place any CSV containing `yield_kg_ha` into `data/raw/` to include it automatically.
 
-Sources configurées dans `.env` :
-- **FAOSTAT QCL :** `https://bulks-faostat.fao.org/production/Production_Crops_Livestock_E_All_Data_(Normalized).zip`
-- **NASA POWER :** `https://power.larc.nasa.gov/api/temporal/monthly/point`
-- **Collecte Maroc locale :** déposez tout fichier CSV contenant `yield_kg_ha` dans `data/raw/` pour l'utiliser automatiquement.
+Run the full Optuna (XGBoost / CatBoost) + PyTorch MLP + ablation + horizon (6m/3m/1m) + bias training pipeline:
 
-Pour lancer l'entraînement complet (Optuna XGBoost/CatBoost + PyTorch MLP + étude d'ablation + comparaison 6m/3m/1m + biais par région/variété/irrigation + MLflow) :
 ```powershell
 docker compose exec yield-ml-worker python train_pipeline.py
 ```
-Ou cliquez sur **« Lancer Optuna + MLP »** dans l'onglet **Expérimentations ML** de l'interface Web.
+
+Or trigger it directly from the **ML Experiments** tab in the Web UI.
+
+### Stop the Application
+
+```bash
+# Stop containers (keep database volumes)
+docker compose down
+
+# Stop containers and wipe all volumes for a fresh start
+docker compose down -v
+```
 
 ---
 
-## 5. Aperçu de la Plateforme (Captures d'écran en production)
+## Demo Video
 
-### Authentification OAuth2 / OIDC (Keycloak — Realm `OliveSmart`)
-![Authentification Keycloak](docs/screenshots/01-keycloak-login.jpg)
+<!-- Upload your recorded demo video directly in GitHub's README editor (drag & drop the .mp4) to replace the placeholder below with your GitHub video URL -->
+*Demo video coming soon — record your walkthrough and drag-and-drop the `.mp4` here on GitHub to embed it automatically.*
 
-### Cartographie PostGIS & Référentiel des Parcelles (`farm-service`)
-![Carte PostGIS des Parcelles Oléicoles](docs/screenshots/02-parcel-map-postgis.jpg)
+---
 
-### Processus P1 — Déclaration & Validation des Récoltes (`harvest-record-service`)
-![Déclaration et validation des récoltes](docs/screenshots/03-harvest-records-p1.jpg)
+## Contributing
 
-### Processus P2 — Prévision Asynchrone, Intervalle Conforme 90% & Explicabilité SHAP (`yield-forecast-service` + `yield-ml-worker`)
-![Prévision de rendement et variables SHAP](docs/screenshots/04-yield-forecast-shap-p2.png)
+We welcome contributions to OliveSmart [OLV-5]! Please follow these steps:
 
-### Processus P3 — Scénarios de Récolte, Logistique & Biais Régional (`harvest-planning-service`)
-![Planification et suivi prévision vs réalisé](docs/screenshots/05-harvest-planning-p3.png)
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m "Add amazing feature"`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
-### Protocole Scientifique ML — Comparaison de Modèles, Horizons 6m/3m/1m, Étude d'Ablation & Biais (`yield-ml-worker`)
-![Comparaison des modèles ML](docs/screenshots/06-ml-experiments-models.jpg)
+---
 
-![Horizons anti-fuite, étude d'ablation et analyse des biais](docs/screenshots/07-ml-ablation-horizons-bias.jpg)
+## Contact
 
-### Centre d'Alertes Idempotent (`notification-service` + RabbitMQ `olive.events`)
-![Centre d'alertes FORECAST_READY et PLAN_GAP](docs/screenshots/08-notifications-alerts.png)
+For any questions, feedback, or academic inquiries regarding **OliveSmart [OLV-5] (EMSI Marrakech — 5IIR DDSI G2)**, feel free to reach out to the team:
 
+### Team Members
+- **Rania Et-Thami** — [Email](mailto:rania.etthami@example.com) | [LinkedIn](https://www.linkedin.com/)
+- **Nassim Lazaar** — [Email](mailto:nassim.lazaar@example.com) | [LinkedIn](https://www.linkedin.com/)
+- **Jad Charif Chakiri** — [Email](mailto:jad.charifchakiri@example.com) | [LinkedIn](https://www.linkedin.com/)
+
+*(Replace the placeholder email and LinkedIn links above with your real profiles.)*
+
+---
+
+## License
+
+This project is licensed under the MIT License — see the [LICENSE](./LICENSE) file for details.
+
+---
+
+**OliveSmart [OLV-5]** - *Predicting Olive Yields, Empowering Precision Agriculture, Planning the Harvest*
