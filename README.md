@@ -308,7 +308,7 @@ For any questions, feedback, or academic inquiries regarding **OliveSmart [OLV-5
 ### Team Members
 - **Rania Et-Thami** — [Email](mailto:rania.etthami@example.com) | [LinkedIn](https://www.linkedin.com/)
 - **Nassim Lazaar** — [Email](mailto:nassim.lazaar@example.com) | [LinkedIn](https://www.linkedin.com/)
-- **Jad Charif Chakiri** — [Email](mailto:jad.charifchakiri@example.com) | [LinkedIn](https://www.linkedin.com/)
+- **Jad Charif Chakiri** | chakirijad3@gmail.com
 
 *(Replace the placeholder email and LinkedIn links above with your real profiles.)*
 
