@@ -288,7 +288,6 @@ docker compose down -v
 
 ▶️ **[Watch / Download the Live Walkthrough Video (`docs/demo.mp4`)](docs/demo.mp4)**
 
-*(Tip: To render an inline auto-playing player directly inside GitHub's README, click **Edit** on GitHub and drag-and-drop `docs/demo.mp4` into this section.)*
 
 ---
 
