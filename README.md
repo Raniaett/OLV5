@@ -304,23 +304,7 @@ We welcome contributions to OliveSmart [OLV-5]! Please follow these steps:
 
 ---
 
-## Contact
-
-For any questions, feedback, or academic inquiries regarding **OliveSmart [OLV-5] (EMSI Marrakech — 5IIR DDSI G2)**, feel free to reach out to the team:
-
-### Team Members
+## Team Members
 - **Rania Et-Thami** — [Email](mailto:rania.etthami@example.com) | [LinkedIn](https://www.linkedin.com/)
 - **Nassim Lazaar** — [Email](mailto:nassim.lazaar@example.com) | [LinkedIn](https://www.linkedin.com/)
 - **Jad Charif Chakiri** | chakirijad3@gmail.com
-
-*(Replace the placeholder email and LinkedIn links above with your real profiles.)*
-
----
-
-## License
-
-This project is licensed under the MIT License — see the [LICENSE](./LICENSE) file for details.
-
----
-
-**OliveSmart [OLV-5]** - *Predicting Olive Yields, Empowering Precision Agriculture, Planning the Harvest*
