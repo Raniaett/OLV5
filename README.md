@@ -284,8 +284,11 @@ docker compose down -v
 
 ## Demo Video
 
-<!-- Upload your recorded demo video directly in GitHub's README editor (drag & drop the .mp4) to replace the placeholder below with your GitHub video URL -->
-*Demo video coming soon — record your walkthrough and drag-and-drop the `.mp4` here on GitHub to embed it automatically.*
+[![Watch OliveSmart OLV-5 Live Demo](docs/screenshots/04-yield-forecast-shap-p2.png)](https://github.com/Raniaett/OLV5/blob/main/docs/demo.mp4)
+
+▶️ **[Watch / Download the Live Walkthrough Video (`docs/demo.mp4`)](docs/demo.mp4)**
+
+*(Tip: To render an inline auto-playing player directly inside GitHub's README, click **Edit** on GitHub and drag-and-drop `docs/demo.mp4` into this section.)*
 
 ---
 
