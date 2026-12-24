@@ -305,6 +305,6 @@ We welcome contributions to OliveSmart [OLV-5]! Please follow these steps:
 ---
 
 ## Team Members
-- **Rania Et-Thami** — [Email](mailto:rania.etthami@example.com) | [LinkedIn](https://www.linkedin.com/)
-- **Nassim Lazaar** — [Email](mailto:nassim.lazaar@example.com) | [LinkedIn](https://www.linkedin.com/)
+- **Rania Et-Thami** — Rania.etthami@emsi-edu.ma 
+- **Nassim Lazaar** — nassim.lazaar@example.com 
 - **Jad Charif Chakiri** | chakirijad3@gmail.com
